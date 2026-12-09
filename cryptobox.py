@@ -1,4 +1,4 @@
-
+"""Interface en ligne de commande : python cryptobox.py --help"""
 
 import argparse
 import sys
@@ -7,6 +7,7 @@ from vigenere import chiffrer, dechiffrer
 from classiques import (cesar_chiffrer, cesar_dechiffrer, cesar_force_brute,
                         substitution_chiffrer, substitution_dechiffrer,
                         transposition_chiffrer, transposition_dechiffrer)
+import brique3
 from casseur import trouver_cle, essayer_longueurs, meilleure_longueur
 
 
@@ -18,6 +19,8 @@ def lire(args):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] in brique3.COMMANDES:
+        return brique3.main(sys.argv[1:])
     parser = argparse.ArgumentParser(description="CryptoBox")
     sous = parser.add_subparsers(dest="commande", required=True)
     classiques = {
