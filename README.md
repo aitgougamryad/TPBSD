@@ -117,6 +117,10 @@ Avec `hashlib` : empreinte d'un texte, d'un fichier (lu par blocs), comparaison 
 `n = 55, phi = 40, d = 27` ; chiffrer 9 donne 14 ; BSD donne `1 2 27` ; `n = 3233, d = 2753` ; 65 donne 2790 ; empreintes de `abc`, du texte vide et de `BSD`.
 
 ### Captures d'écran du TP3
+### Challenge:
 ![Challenge du TP3](CAPTURES/Challenge3.png)
+
+
+### Réponses du TP3:
 ![Réponses du TP3](CAPTURES/Reponse%20tp3.png)
 
