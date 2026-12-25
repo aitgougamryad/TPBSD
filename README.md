@@ -37,6 +37,7 @@ Chaque commande `-chiffrer` a son équivalent `-dechiffrer`.
 | `empreintes.py` | TP3 partie B : empreintes SHA-256 |
 | `brique3.py` | Commandes RSA et SHA-256 de `cryptobox.py` |
 | `challenge3.py` | Résolution du challenge du TP3 |
+| `enquete.py` | TP4 : comparaison des empreintes, déchiffrement du message |
 
 ## Partie A : Vigenère
 
@@ -123,4 +124,107 @@ Avec `hashlib` : empreinte d'un texte, d'un fichier (lu par blocs), comparaison 
 
 ### Réponses du TP3:
 ![Réponses du TP3](CAPTURES/Reponse%20tp3.png)
+
+
+## TP4 : L'interro a fuité
+
+### Lancement
+Le dossier doit contenir :
+
+```text
+trace.png                  la trace relevée sur la clé USB
+suspects/Team_FUSAIN.png   une empreinte par fichier, nommée Team_CLE
+message.txt                le message chiffré avec Vigenère
+```
+
+```bash
+python enquete.py
+```
+
+Le programme affiche le tableau des scores, désigne le coupable, déchiffre le message et affiche le code. Il enregistre aussi `coupable_annote.png`.
+
+### Fonctionnement
+1. `score(trace, empreinte)` est la fonction de l'énoncé. La trace et l'empreinte sont réduites de moitié. La trace est tournée de -60 à +60 degrés (pas de 3), et on garde son centre pour écarter le fond gris. `cv2.matchTemplate` fait glisser ce centre sur toute l'empreinte et mesure la ressemblance à chaque position. Le meilleur score sur tous les angles est retenu.
+2. `enquete.py` compare la trace à chaque empreinte du dossier `suspects/` et trie les scores.
+3. Si le meilleur score dépasse le **seuil de 0,60**, c'est le coupable. Sa clé déchiffre le message avec `vigenere.py`, et le code est le mot qui suit « LE CODE EST ». Sinon, la réponse est `INCONNU`.
+4. `position_trace` refait le même calcul, mais retourne aussi la position de la meilleure correspondance (avec `cv2.minMaxLoc`). Elle sert à annoter l'empreinte du coupable.
+
+### Résultat
+Le coupable est l'empreinte de clé **FUSAIN**, avec un score de **0,707**, au-dessus du seuil de 0,60. Le message déchiffré avec la clé FUSAIN est : « TOUT A ETE CHIFFRE, SAUF MA BONNE HUMEUR. LE VRAI SUJET RESTE SECRET. LE CODE EST MAKROUD. » Le code est **MAKROUD**.
+
+### Affichage de l'exécution :
+![Résultat de l'exécution, scores](CAPTURES/Resultat_exec.png)
+![Résultat de l'exécution, coupable et code](CAPTURES/Resultat_exec2.png)
+
+### Tableau des scores
+Empreintes comparées : 49 (les 5 de mon carnet et celles récupérées auprès des autres teams ; les doublons de fichiers ont été retirés). Seuil utilisé : **0,60**.
+
+| Rang | Clé de l'empreinte | Score |
+|---|---|---|
+| 1 | FUSAIN | 0.707 |
+| 2 | ORCHIDEE | 0.378 |
+| 3 | MENTHE | 0.323 |
+| 4 | ACACIA | 0.304 |
+| 5 | SAPIN | 0.300 |
+| 6 | FIGUIER | 0.296 |
+| 7 | NOISETTE | 0.292 |
+| 8 | ERABLE | 0.278 |
+| 9 | BASILIC | 0.278 |
+| 10 | ANIS | 0.276 |
+| 11 | JASMIN | 0.276 |
+| 12 | MUSCADE | 0.275 |
+| 13 | COTON | 0.275 |
+| 14 | CERISIER | 0.274 |
+| 15 | SAFRAN | 0.269 |
+| 16 | PECHER | 0.268 |
+| 17 | OLIVIER | 0.266 |
+| 18 | CHENE | 0.265 |
+| 19 | EBENE | 0.264 |
+| 20 | PLATANE | 0.263 |
+| 21 | TAMARIN | 0.262 |
+| 22 | CANNELLE | 0.262 |
+| 23 | SEQUOIA | 0.259 |
+| 24 | TULIPE | 0.258 |
+| 25 | POIVRIER | 0.258 |
+| 26 | NOYER | 0.257 |
+| 27 | PIMENT | 0.250 |
+| 28 | HETRE | 0.250 |
+| 29 | MYRTILLE | 0.250 |
+| 30 | VANILLE | 0.242 |
+| 31 | ORANGER | 0.240 |
+| 32 | CUMIN | 0.235 |
+| 33 | AMANDE | 0.234 |
+| 34 | FRAMBOISE | 0.224 |
+| 35 | MELEZE | 0.222 |
+| 36 | LAVANDE | 0.221 |
+| 37 | PIVOINE | 0.221 |
+| 38 | ROMARIN | 0.218 |
+| 39 | GINGEMBRE | 0.216 |
+| 40 | CORIANDRE | 0.206 |
+| 41 | GLYCINE | 0.202 |
+| 42 | MIMOSA | 0.202 |
+| 43 | PEUPLIER | 0.201 |
+| 44 | CITRON | 0.201 |
+| 45 | TILLEUL | 0.200 |
+| 46 | BAMBOU | 0.198 |
+| 47 | BOULEAU | 0.197 |
+| 48 | CYPRES | 0.197 |
+| 49 | LILAS | 0.194 |
+
+### Le piège rencontré :
+L'empreinte de clé **ORCHIDEE** (qui était dans notre carnet) ressemble beaucoup à celle de FUSAIN : même forme de boucle, même cicatrice blanche en bas à gauche (voir l'image ci-dessous). À l'œil, on pourrait les confondre. Pourtant son score n'est que de **0,378**, bien en dessous du seuil de 0,60, contre 0,707 pour FUSAIN. C'est le faux jumeau : un score nettement plus bas montre que la trace ne correspond pas à elle. Il ne faut donc pas décider à l'œil, mais appliquer le seuil.
+
+![FUSAIN (gauche) et ORCHIDEE (droite)](CAPTURES/comparaison_FUSAIN_ORCHIDEE.png)
+
+Le piège du « faux doigt » (une trace qui n'appartient à personne, réponse `INCONNU`) ne s'applique pas ici : un score dépasse le seuil.
+
+### Empreinte du coupable annotée (bonus)
+Le cadre rouge entoure l'endroit de l'empreinte de FUSAIN où la trace a été prise.
+
+![Empreinte de FUSAIN annotée](CAPTURES/COUPABLE_FUSAIN_annote.png)
+
+### Limite
+- Un score proche du seuil reste difficile à interpréter.
+
+
 
